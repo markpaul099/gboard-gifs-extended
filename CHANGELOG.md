@@ -1,3 +1,9 @@
+## [1.0.1-dev.2](https://github.com/markpaul099/gboard-gifs-extended/compare/v1.0.1-dev.1...v1.0.1-dev.2) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* stop GIF results from repeating while scrolling ([2fe26fa](https://github.com/markpaul099/gboard-gifs-extended/commit/2fe26fa47153f3f2ee9aedcf1914015c257eabb9))
+
 ## [1.0.1-dev.1](https://github.com/markpaul099/gboard-gifs-extended/compare/v1.0.0...v1.0.1-dev.1) (2026-12-17)
 
 ### 🐛 Bug Fixes
