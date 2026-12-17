@@ -30,6 +30,29 @@ val gifsExtendedSettingsPatch = resourcePatch(
 
     // Runs after every patch has executed, so a renamed package is already in place.
     finalize {
+        var updatedGifSearchLabel = false
+        listOf("res/values/strings.xml", "res/values-en-rGB/strings.xml").forEach { path ->
+            try {
+                document(path).use { document ->
+                    val strings = document.getElementsByTagName("string")
+                    for (index in 0 until strings.length) {
+                        val string = strings.item(index) as Element
+                        if (string.textContent.trim() == "Search Tenor") {
+                            string.textContent = "Search Google Images"
+                            updatedGifSearchLabel = true
+                        }
+                    }
+                }
+            } catch (failure: PatchException) {
+                if (path == "res/values/strings.xml") {
+                    throw failure
+                }
+            }
+        }
+        check(updatedGifSearchLabel) {
+            "Tenor GIF search label not found in res/values/strings.xml"
+        }
+
         val packageName = document("AndroidManifest.xml").use { document ->
             val application = document.getElementsByTagName("application").item(0) as Element
             val activity = document.createElement("activity").apply {
