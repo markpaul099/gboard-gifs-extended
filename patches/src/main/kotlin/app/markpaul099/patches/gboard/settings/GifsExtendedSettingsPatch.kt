@@ -41,33 +41,43 @@ val gifsExtendedSettingsPatch = resourcePatch(
             document.documentElement.getAttribute("package")
         }
 
+        var modifiedAnyScreen = false
         SETTINGS_SCREENS.forEach { path ->
-            document(path).use { document ->
-                val elements = document.getElementsByTagName("*")
-                val expression = (0 until elements.length)
-                    .map { elements.item(it) as Element }
-                    .firstOrNull { element ->
-                        element.getAttributeNS(ANDROID_NAMESPACE, "fragment") == EXPRESSION_SETTINGS_FRAGMENT
-                    } ?: throw PatchException("Emojis, stickers & GIFs entry not found in $path")
+            try {
+                document(path).use { document ->
+                    val elements = document.getElementsByTagName("*")
+                    val expression = (0 until elements.length)
+                        .map { elements.item(it) as Element }
+                        .firstOrNull { element ->
+                            element.getAttributeNS(ANDROID_NAMESPACE, "fragment") == EXPRESSION_SETTINGS_FRAGMENT
+                        } ?: return@forEach
 
-                // Same kind of entry and icon as its neighbour, so it looks native.
-                val entry = document.createElement(expression.tagName).apply {
-                    setAttributeNS(ANDROID_NAMESPACE, "android:key", "gifs_extended")
-                    setAttributeNS(ANDROID_NAMESPACE, "android:title", SETTINGS_TITLE)
-                    setAttributeNS(ANDROID_NAMESPACE, "android:summary", SETTINGS_SUMMARY)
-                    setAttributeNS(ANDROID_NAMESPACE, "android:persistent", "false")
-                    expression.getAttributeNS(ANDROID_NAMESPACE, "icon").takeIf { it.isNotEmpty() }?.let {
-                        setAttributeNS(ANDROID_NAMESPACE, "android:icon", it)
-                    }
-                    appendChild(
-                        document.createElement("intent").apply {
-                            setAttributeNS(ANDROID_NAMESPACE, "android:targetPackage", packageName)
-                            setAttributeNS(ANDROID_NAMESPACE, "android:targetClass", SETTINGS_ACTIVITY)
+                    // Same kind of entry and icon as its neighbour, so it looks native.
+                    val entry = document.createElement(expression.tagName).apply {
+                        setAttributeNS(ANDROID_NAMESPACE, "android:key", "gifs_extended")
+                        setAttributeNS(ANDROID_NAMESPACE, "android:title", SETTINGS_TITLE)
+                        setAttributeNS(ANDROID_NAMESPACE, "android:summary", SETTINGS_SUMMARY)
+                        setAttributeNS(ANDROID_NAMESPACE, "android:persistent", "false")
+                        expression.getAttributeNS(ANDROID_NAMESPACE, "icon").takeIf { it.isNotEmpty() }?.let {
+                            setAttributeNS(ANDROID_NAMESPACE, "android:icon", it)
                         }
-                    )
+                        appendChild(
+                            document.createElement("intent").apply {
+                                setAttributeNS(ANDROID_NAMESPACE, "android:targetPackage", packageName)
+                                setAttributeNS(ANDROID_NAMESPACE, "android:targetClass", SETTINGS_ACTIVITY)
+                            }
+                        )
+                    }
+                    expression.parentNode.insertBefore(entry, expression.nextSibling)
+                    modifiedAnyScreen = true
                 }
-                expression.parentNode.insertBefore(entry, expression.nextSibling)
+            } catch (_: PatchException) {
+                // Some Gboard builds only contain one of the settings resources.
             }
+        }
+
+        check(modifiedAnyScreen) {
+            "Emojis, stickers & GIFs entry not found in Gboard settings resources"
         }
     }
 }
