@@ -1,3 +1,9 @@
+## [1.0.1-dev.1](https://github.com/markpaul099/gboard-gifs-extended/compare/v1.0.0...v1.0.1-dev.1) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* support Gboard 18.8.3 ([cbee5e6](https://github.com/markpaul099/gboard-gifs-extended/commit/cbee5e621a52dcb95998f372007ead5d058a0eba))
+
 ## 1.0.0 (2026-10-27)
 
 ### 🐛 Bug Fixes
